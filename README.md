@@ -35,7 +35,7 @@ Until the package is on Packagist, require it via VCS:
     }
   ],
   "require-dev": {
-    "barbieswimcrew/symfony-toolbar-github-actions": "^0.1"
+    "barbieswimcrew/symfony-toolbar-github-actions": "^1.0"
   }
 }
 ```
