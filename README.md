@@ -1,5 +1,12 @@
 # Symfony Toolbar – GitHub Actions
 
+[![Build Status](https://github.com/barbieswimcrew/symfony-toolbar-github-actions/actions/workflows/ci.yml/badge.svg)](https://github.com/barbieswimcrew/symfony-toolbar-github-actions/actions/workflows/ci.yml)
+[![Downloads](https://img.shields.io/packagist/dt/barbieswimcrew/symfony-toolbar-github-actions.svg?style=flat-square)](https://packagist.org/packages/barbieswimcrew/symfony-toolbar-github-actions)
+[![Latest stable version](https://img.shields.io/packagist/v/barbieswimcrew/symfony-toolbar-github-actions.svg?style=flat-square)](https://packagist.org/packages/barbieswimcrew/symfony-toolbar-github-actions)
+[![PHP from Packagist](https://img.shields.io/packagist/php-v/barbieswimcrew/symfony-toolbar-github-actions.svg?style=flat-square)](./composer.json)
+[![GitHub stars](https://img.shields.io/github/stars/barbieswimcrew/symfony-toolbar-github-actions.svg?style=flat-square&label=Stars)](https://github.com/barbieswimcrew/symfony-toolbar-github-actions/stargazers)
+[![MIT licensed](https://img.shields.io/github/license/barbieswimcrew/symfony-toolbar-github-actions.svg?style=flat-square)](./LICENSE)
+
 Symfony Web Debug Toolbar / Profiler panel that shows whether GitHub Actions workflows are running for your repository.
 
 Works with any Symfony 6.4 / 7 / 8 app (including Shopware 6 based on Symfony). Dev-only by design.
@@ -24,7 +31,7 @@ Works with any Symfony 6.4 / 7 / 8 app (including Shopware 6 based on Symfony). 
 composer require --dev barbieswimcrew/symfony-toolbar-github-actions
 ```
 
-The package is on [Packagist](https://packagist.org/packages/barbieswimcrew/symfony-toolbar-github-actions). New Git tags are picked up automatically via the GitHub Packagist hook (`push` → `https://packagist.org/api/github`).
+The package is on [Packagist](https://packagist.org/packages/barbieswimcrew/symfony-toolbar-github-actions).
 
 Register the bundle in `config/bundles.php`:
 
@@ -92,12 +99,6 @@ Live updates hit `GET /_wdt/github-actions/status` (excluded from the AJAX count
 composer install
 composer test
 ```
-
-## Releases
-
-Versions come from Git tags (`vX.Y.Z`), not from a `version` field in `composer.json`.
-
-Packagist is updated on every `git push` through the GitHub webhook described in [How to update packages](https://packagist.org/about#how-to-update-packages). A fallback workflow also pings Packagist when the repository secret `PACKAGIST_TOKEN` is set (API token from [your Packagist profile](https://packagist.org/profile/)).
 
 ## License
 
