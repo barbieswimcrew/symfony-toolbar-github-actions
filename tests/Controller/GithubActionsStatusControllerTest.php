@@ -21,7 +21,7 @@ final class GithubActionsStatusControllerTest extends TestCase
             'fetched_at' => '2026-01-01T00:00:00+00:00',
             'active_count' => 0,
             'status' => 'idle',
-            'status_color' => 'gray',
+            'status_color' => 'normal',
         ];
 
         $provider = $this->createMock(GithubActionsStatusProviderInterface::class);

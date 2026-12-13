@@ -43,7 +43,7 @@ final class GithubActionsCollector extends AbstractDataCollector implements Late
 
     public function getName(): string
     {
-        return 'github_actions';
+        return 'barbieswimcrew.github_actions';
     }
 
     public static function getTemplate(): ?string
@@ -113,7 +113,7 @@ final class GithubActionsCollector extends AbstractDataCollector implements Late
     {
         $color = $this->data['status_color'] ?? null;
 
-        return \is_string($color) ? $color : 'gray';
+        return \is_string($color) && $color !== '' ? $color : 'normal';
     }
 
     public function getPollInterval(): int

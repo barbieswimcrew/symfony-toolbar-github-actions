@@ -25,7 +25,7 @@ services:
         tags:
             -
                 name: data_collector
-                id: 'github_actions'
+                id: 'barbieswimcrew.github_actions'
                 template: '@GithubActionsToolbar/Collector/github_actions.html.twig'
                 # Immediately left of the Symfony/config panel (priority -255)
                 priority: -254

@@ -64,8 +64,8 @@ final class GithubActionsStatusProviderTest extends TestCase
         yield 'success' => ['success', 'success', 'green'];
         yield 'failure' => ['failure', 'failure', 'red'];
         yield 'timed_out' => ['timed_out', 'failure', 'red'];
-        yield 'cancelled' => ['cancelled', 'neutral', 'gray'];
-        yield 'skipped' => ['skipped', 'neutral', 'gray'];
+        yield 'cancelled' => ['cancelled', 'neutral', 'normal'];
+        yield 'skipped' => ['skipped', 'neutral', 'normal'];
     }
 
     public function testMapsApiError(): void
@@ -101,6 +101,6 @@ final class GithubActionsStatusProviderTest extends TestCase
         $status = (new GithubActionsStatusProvider($client))->getStatus();
 
         self::assertSame('idle', $status['status']);
-        self::assertSame('gray', $status['status_color']);
+        self::assertSame('normal', $status['status_color']);
     }
 }

@@ -74,7 +74,7 @@ final class GithubActionsStatusProvider implements GithubActionsStatusProviderIn
             'running' => 'yellow',
             'success' => 'green',
             'failure', 'error' => 'red',
-            default => 'gray',
+            default => 'normal',
         };
     }
 }

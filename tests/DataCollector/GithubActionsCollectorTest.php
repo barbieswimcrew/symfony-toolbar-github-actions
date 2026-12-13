@@ -37,7 +37,7 @@ final class GithubActionsCollectorTest extends TestCase
         $collector->collect(new Request(), new Response());
         $collector->lateCollect();
 
-        self::assertSame('github_actions', $collector->getName());
+        self::assertSame('barbieswimcrew.github_actions', $collector->getName());
         self::assertSame('@GithubActionsToolbar/Collector/github_actions.html.twig', GithubActionsCollector::getTemplate());
         self::assertTrue($collector->isConfigured());
         self::assertSame('owner/repo', $collector->getRepository());

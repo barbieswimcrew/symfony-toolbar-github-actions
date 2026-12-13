@@ -20,10 +20,10 @@
                     img.dataset.gaStarted = '1';
                     var url = img.getAttribute('data-status-url');
                     var interval = parseInt(img.getAttribute('data-poll-interval'), 10) || 10;
-                    var block = img.closest('.sf-toolbar-block-github_actions');
+                    var block = img.closest('.' + CSS.escape('sf-toolbar-block-barbieswimcrew.github_actions'));
                     if (!block || !url || interval < 1) { return; }
 
-                    var colorClasses = ['sf-toolbar-status-green','sf-toolbar-status-yellow','sf-toolbar-status-red','sf-toolbar-status-gray'];
+                    var colorClasses = ['sf-toolbar-status-green','sf-toolbar-status-yellow','sf-toolbar-status-red','sf-toolbar-status-normal'];
                     var setText = function(selector, value) {
                         var el = block.querySelector(selector);
                         if (el) { el.textContent = value == null ? '' : String(value); }
@@ -35,7 +35,7 @@
                     var applyColor = function(el, color) {
                         if (!el) { return; }
                         colorClasses.forEach(function(cls) { el.classList.remove(cls); });
-                        el.classList.add('sf-toolbar-status-' + (color || 'gray'));
+                        el.classList.add('sf-toolbar-status-' + (color || 'normal'));
                     };
                     var render = function(data) {
                         applyColor(block, data.status_color);
