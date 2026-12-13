@@ -1,0 +1,274 @@
+{% extends '@WebProfiler/Profiler/layout.html.twig' %}
+
+{% block toolbar %}
+    {% set status = collector.statusLabel %}
+    {% set status_color = collector.statusColor %}
+    {% set poll_interval = collector.pollInterval %}
+    {% set status_url = path('github_actions_toolbar_status') %}
+
+    {% set icon %}
+        {# GitHub mark (Octocat simplified) #}
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path fill="currentColor" d="M12 2C6.477 2 2 6.586 2 12.253c0 4.537 2.865 8.382 6.839 9.738.5.094.683-.223.683-.496 0-.245-.01-1.052-.014-1.91-2.782.618-3.369-1.21-3.369-1.21-.454-1.182-1.11-1.496-1.11-1.496-.908-.637.068-.624.068-.624 1.004.072 1.533 1.057 1.533 1.057.892 1.568 2.341 1.115 2.91.853.091-.664.35-1.115.636-1.372-2.22-.259-4.555-1.14-4.555-5.074 0-1.121.39-2.038 1.029-2.756-.103-.26-.446-1.303.098-2.716 0 0 .84-.275 2.75 1.052A9.34 9.34 0 0 1 12 6.844a9.34 9.34 0 0 1 2.504.345c1.909-1.327 2.748-1.052 2.748-1.052.546 1.413.203 2.456.1 2.716.64.718 1.028 1.635 1.028 2.756 0 3.944-2.339 4.812-4.566 5.066.36.318.68.944.68 1.904 0 1.374-.012 2.481-.012 2.818 0 .276.18.596.688.494C19.138 20.63 22 16.787 22 12.253 22 6.586 17.523 2 12 2Z"/>
+        </svg>
+        <span class="sf-toolbar-value">Actions</span>
+        {# Toolbar HTML is injected via innerHTML (scripts are skipped); img onload still runs. #}
+        {% if poll_interval > 0 %}
+            {% set poller_js %}
+                (function(img){
+                    if (img.dataset.gaStarted) { return; }
+                    img.dataset.gaStarted = '1';
+                    var url = img.getAttribute('data-status-url');
+                    var interval = parseInt(img.getAttribute('data-poll-interval'), 10) || 10;
+                    var block = img.closest('.sf-toolbar-block-github_actions');
+                    if (!block || !url || interval < 1) { return; }
+
+                    var colorClasses = ['sf-toolbar-status-green','sf-toolbar-status-yellow','sf-toolbar-status-red','sf-toolbar-status-gray'];
+                    var setText = function(selector, value) {
+                        var el = block.querySelector(selector);
+                        if (el) { el.textContent = value == null ? '' : String(value); }
+                    };
+                    var show = function(selector, visible) {
+                        var el = block.querySelector(selector);
+                        if (el) { el.style.display = visible ? '' : 'none'; }
+                    };
+                    var applyColor = function(el, color) {
+                        if (!el) { return; }
+                        colorClasses.forEach(function(cls) { el.classList.remove(cls); });
+                        el.classList.add('sf-toolbar-status-' + (color || 'gray'));
+                    };
+                    var render = function(data) {
+                        applyColor(block, data.status_color);
+                        setText('.ga-repository', data.repository || 'not configured');
+                        setText('.ga-fetched-at', data.fetched_at || '');
+                        show('.ga-error-row', !!data.error);
+                        show('.ga-running-row', !data.error && data.active_count > 0);
+                        show('.ga-active-runs', !data.error && data.active_count > 0);
+                        show('.ga-latest-wrap', !data.error && data.active_count === 0 && !!data.latest_run);
+                        show('.ga-empty-row', !data.error && data.active_count === 0 && !data.latest_run);
+
+                        if (data.error) {
+                            setText('.ga-error', data.error);
+                            return;
+                        }
+                        if (data.active_count > 0) {
+                            setText('.ga-active-count', data.active_count + ' workflow(s)');
+                            var names = (data.active_runs || []).slice(0, 5).map(function(run) {
+                                return (run.name || 'workflow') + ' · ' + (run.status || '') + ' · ' + (run.head_branch || '');
+                            }).join(' | ');
+                            setText('.ga-active-runs-summary', names);
+                            return;
+                        }
+                        if (data.latest_run) {
+                            setText('.ga-latest-name', data.latest_run.name || '');
+                            setText('.ga-latest-status', data.latest_run.conclusion || data.latest_run.status || '');
+                            setText('.ga-latest-branch', data.latest_run.head_branch || '');
+                            applyColor(block.querySelector('.ga-latest-status'), data.status_color);
+                        }
+                    };
+                    var tick = function() {
+                        var xhr = new XMLHttpRequest();
+                        xhr.open('GET', url, true);
+                        xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
+                        xhr.onreadystatechange = function() {
+                            if (xhr.readyState === 4 && xhr.status === 200) {
+                                try { render(JSON.parse(xhr.responseText)); } catch (e) {}
+                            }
+                        };
+                        xhr.send();
+                    };
+                    tick();
+                    setInterval(tick, interval * 1000);
+                })(this);
+            {% endset %}
+            <img class="sf-toolbar-github-actions-poller" alt="" width="1" height="1" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0"
+                 src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw=="
+                 data-status-url="{{ status_url }}"
+                 data-poll-interval="{{ poll_interval }}"
+                 onload="{{ poller_js|e('html_attr') }}">
+        {% endif %}
+    {% endset %}
+
+    {% set text %}
+        <div class="sf-toolbar-info-piece">
+            <b>Repository</b>
+            <span class="ga-repository">{{ collector.repository|default('not configured') }}</span>
+        </div>
+
+        <div class="sf-toolbar-info-piece ga-error-row" {% if not collector.error %}style="display:none"{% endif %}>
+            <b>Error</b>
+            <span class="sf-toolbar-status sf-toolbar-status-red ga-error">{{ collector.error }}</span>
+        </div>
+
+        <div class="sf-toolbar-info-piece ga-running-row" {% if collector.error or collector.activeCount == 0 %}style="display:none"{% endif %}>
+            <b>Running</b>
+            <span class="sf-toolbar-status sf-toolbar-status-yellow ga-active-count">{{ collector.activeCount }} workflow(s)</span>
+        </div>
+        <div class="sf-toolbar-info-piece ga-active-runs" {% if collector.error or collector.activeCount == 0 %}style="display:none"{% endif %}>
+            <b>Workflows</b>
+            <span class="ga-active-runs-summary">
+                {% if not collector.error and collector.activeCount > 0 %}
+                    {% for run in collector.activeRuns|slice(0, 5) %}
+                        {{ run.name }} · {{ run.status }} · {{ run.head_branch }}{% if not loop.last %} | {% endif %}
+                    {% endfor %}
+                {% endif %}
+            </span>
+        </div>
+
+        <div class="ga-latest-wrap" {% if collector.error or collector.activeCount > 0 or not collector.latestRun %}style="display:none"{% endif %}>
+            <div class="sf-toolbar-info-piece">
+                <b>Latest</b>
+                <span class="ga-latest-name">{% if collector.latestRun %}{{ collector.latestRun.name }}{% endif %}</span>
+            </div>
+            <div class="sf-toolbar-info-piece">
+                <b>Status</b>
+                <span class="sf-toolbar-status sf-toolbar-status-{{ status_color }} ga-latest-status">
+                    {% if collector.latestRun %}
+                        {{ collector.latestRun.conclusion|default(collector.latestRun.status)|replace({'_': ' '}) }}
+                    {% endif %}
+                </span>
+            </div>
+            <div class="sf-toolbar-info-piece">
+                <b>Branch</b>
+                <span class="ga-latest-branch">{% if collector.latestRun %}{{ collector.latestRun.head_branch }}{% endif %}</span>
+            </div>
+        </div>
+
+        <div class="sf-toolbar-info-piece ga-empty-row" {% if collector.error or collector.activeCount > 0 or collector.latestRun %}style="display:none"{% endif %}>
+            <b>Status</b>
+            <span>No workflow runs found</span>
+        </div>
+
+        <div class="sf-toolbar-info-piece">
+            <b>Fetched</b>
+            <span class="ga-fetched-at">{{ collector.fetchedAt|default('') }}</span>
+        </div>
+    {% endset %}
+
+    {{ include('@WebProfiler/Profiler/toolbar_item.html.twig', { link: true, status: status_color }) }}
+{% endblock %}
+
+{% block menu %}
+    <span class="label{{ collector.error or collector.statusLabel == 'failure' ? ' label-status-error' : (collector.activeCount > 0 ? ' label-status-warning' : '') }}">
+        <span class="icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path fill="currentColor" d="M12 2C6.477 2 2 6.586 2 12.253c0 4.537 2.865 8.382 6.839 9.738.5.094.683-.223.683-.496 0-.245-.01-1.052-.014-1.91-2.782.618-3.369-1.21-3.369-1.21-.454-1.182-1.11-1.496-1.11-1.496-.908-.637.068-.624.068-.624 1.004.072 1.533 1.057 1.533 1.057.892 1.568 2.341 1.115 2.91.853.091-.664.35-1.115.636-1.372-2.22-.259-4.555-1.14-4.555-5.074 0-1.121.39-2.038 1.029-2.756-.103-.26-.446-1.303.098-2.716 0 0 .84-.275 2.75 1.052A9.34 9.34 0 0 1 12 6.844a9.34 9.34 0 0 1 2.504.345c1.909-1.327 2.748-1.052 2.748-1.052.546 1.413.203 2.456.1 2.716.64.718 1.028 1.635 1.028 2.756 0 3.944-2.339 4.812-4.566 5.066.36.318.68.944.68 1.904 0 1.374-.012 2.481-.012 2.818 0 .276.18.596.688.494C19.138 20.63 22 16.787 22 12.253 22 6.586 17.523 2 12 2Z"/>
+            </svg>
+        </span>
+        <strong>GitHub Actions</strong>
+        {% if collector.activeCount > 0 %}
+            <span class="count"><span>{{ collector.activeCount }}</span></span>
+        {% endif %}
+    </span>
+{% endblock %}
+
+{% block panel %}
+    <h2>GitHub Actions</h2>
+
+    <div class="metrics">
+        <div class="metric">
+            <span class="value">{{ collector.repository|default('—') }}</span>
+            <span class="label">Repository</span>
+        </div>
+        <div class="metric">
+            <span class="value">{{ collector.activeCount }}</span>
+            <span class="label">Active runs</span>
+        </div>
+        <div class="metric">
+            <span class="value">{{ collector.statusLabel }}</span>
+            <span class="label">Status</span>
+        </div>
+    </div>
+
+    {% if collector.error %}
+        <div class="empty">
+            <p>Could not load GitHub Actions status.</p>
+            <p><code>{{ collector.error }}</code></p>
+        </div>
+    {% else %}
+        {% if collector.activeRuns is not empty %}
+            <h3>Active runs</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Workflow</th>
+                        <th>Status</th>
+                        <th>Branch</th>
+                        <th>Event</th>
+                        <th>Actor</th>
+                        <th>Updated</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for run in collector.activeRuns %}
+                        <tr>
+                            <td>
+                                {% if run.html_url %}
+                                    <a href="{{ run.html_url }}" rel="noopener noreferrer" target="_blank">{{ run.name }}</a>
+                                    {% if run.display_title %}<br><small>{{ run.display_title }}</small>{% endif %}
+                                {% else %}
+                                    {{ run.name }}
+                                {% endif %}
+                            </td>
+                            <td><span class="badge status-warning">{{ run.status }}</span></td>
+                            <td>{{ run.head_branch }}</td>
+                            <td>{{ run.event }}</td>
+                            <td>{{ run.actor|default('—') }}</td>
+                            <td>{{ run.updated_at|default('—') }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% endif %}
+
+        {% if collector.latestRun %}
+            <h3>Latest run</h3>
+            <table>
+                <tbody>
+                    <tr>
+                        <th>Workflow</th>
+                        <td>
+                            {% if collector.latestRun.html_url %}
+                                <a href="{{ collector.latestRun.html_url }}" rel="noopener noreferrer" target="_blank">{{ collector.latestRun.name }}</a>
+                            {% else %}
+                                {{ collector.latestRun.name }}
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>Title</th>
+                        <td>{{ collector.latestRun.display_title|default('—') }}</td>
+                    </tr>
+                    <tr>
+                        <th>Status</th>
+                        <td>{{ collector.latestRun.status }} / {{ collector.latestRun.conclusion|default('—') }}</td>
+                    </tr>
+                    <tr>
+                        <th>Branch</th>
+                        <td>{{ collector.latestRun.head_branch }}</td>
+                    </tr>
+                    <tr>
+                        <th>Event</th>
+                        <td>{{ collector.latestRun.event }}</td>
+                    </tr>
+                    <tr>
+                        <th>Actor</th>
+                        <td>{{ collector.latestRun.actor|default('—') }}</td>
+                    </tr>
+                    <tr>
+                        <th>Created</th>
+                        <td>{{ collector.latestRun.created_at|default('—') }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        {% else %}
+            <div class="empty">
+                <p>No workflow runs found for this repository.</p>
+            </div>
+        {% endif %}
+    {% endif %}
+
+    {% if collector.fetchedAt %}
+        <p class="help">Last fetched at {{ collector.fetchedAt }} (UTC). Toolbar polls every {{ collector.pollInterval }}s while the page stays open.</p>
+    {% endif %}
+{% endblock %}

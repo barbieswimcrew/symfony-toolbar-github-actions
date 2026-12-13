@@ -1,0 +1,62 @@
+{
+    "name": "barbieswimcrew/symfony-toolbar-github-actions",
+    "description": "Symfony Web Debug Toolbar / Profiler panel that shows GitHub Actions status for your repository",
+    "license": "MIT",
+    "type": "symfony-bundle",
+    "keywords": [
+        "symfony",
+        "profiler",
+        "toolbar",
+        "github",
+        "github-actions",
+        "ci",
+        "debug"
+    ],
+    "authors": [
+        {
+            "name": "Barbieswimcrew"
+        }
+    ],
+    "homepage": "https://github.com/barbieswimcrew/symfony-toolbar-github-actions",
+    "support": {
+        "issues": "https://github.com/barbieswimcrew/symfony-toolbar-github-actions/issues",
+        "source": "https://github.com/barbieswimcrew/symfony-toolbar-github-actions"
+    },
+    "require": {
+        "php": ">=8.2",
+        "symfony/config": "^6.4 || ^7.0 || ^8.0",
+        "symfony/dependency-injection": "^6.4 || ^7.0 || ^8.0",
+        "symfony/framework-bundle": "^6.4 || ^7.0 || ^8.0",
+        "symfony/http-client": "^6.4 || ^7.0 || ^8.0",
+        "symfony/http-foundation": "^6.4 || ^7.0 || ^8.0",
+        "symfony/http-kernel": "^6.4 || ^7.0 || ^8.0",
+        "symfony/routing": "^6.4 || ^7.0 || ^8.0",
+        "symfony/twig-bundle": "^6.4 || ^7.0 || ^8.0"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^11.5",
+        "symfony/cache": "^6.4 || ^7.0 || ^8.0",
+        "symfony/phpunit-bridge": "^6.4 || ^7.0 || ^8.0",
+        "symfony/web-profiler-bundle": "^6.4 || ^7.0 || ^8.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Barbieswimcrew\\GithubActionsToolbar\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Barbieswimcrew\\GithubActionsToolbar\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "test": "phpunit"
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "1.0-dev"
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}

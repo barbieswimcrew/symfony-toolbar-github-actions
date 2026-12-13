@@ -1,0 +1,37 @@
+services:
+    Barbieswimcrew\GithubActionsToolbar\Service\GithubActionsClient:
+        arguments:
+            $httpClient: '@http_client'
+            $repository: null
+            $token: null
+            $cacheTtl: 30
+            $perPage: 15
+            $cache: null
+
+    Barbieswimcrew\GithubActionsToolbar\Service\GithubActionsClientInterface:
+        alias: Barbieswimcrew\GithubActionsToolbar\Service\GithubActionsClient
+
+    Barbieswimcrew\GithubActionsToolbar\Service\GithubActionsStatusProvider:
+        arguments:
+            $client: '@Barbieswimcrew\GithubActionsToolbar\Service\GithubActionsClientInterface'
+
+    Barbieswimcrew\GithubActionsToolbar\Service\GithubActionsStatusProviderInterface:
+        alias: Barbieswimcrew\GithubActionsToolbar\Service\GithubActionsStatusProvider
+
+    Barbieswimcrew\GithubActionsToolbar\DataCollector\GithubActionsCollector:
+        arguments:
+            $statusProvider: '@Barbieswimcrew\GithubActionsToolbar\Service\GithubActionsStatusProviderInterface'
+            $pollInterval: 10
+        tags:
+            -
+                name: data_collector
+                id: 'github_actions'
+                template: '@GithubActionsToolbar/Collector/github_actions.html.twig'
+                # Immediately left of the Symfony/config panel (priority -255)
+                priority: -254
+
+    Barbieswimcrew\GithubActionsToolbar\Controller\GithubActionsStatusController:
+        arguments:
+            $statusProvider: '@Barbieswimcrew\GithubActionsToolbar\Service\GithubActionsStatusProviderInterface'
+        tags:
+            - controller.service_arguments
