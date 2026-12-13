@@ -13,12 +13,15 @@ jobs:
   update:
     name: Notify Packagist
     runs-on: ubuntu-latest
-    if: ${{ secrets.PACKAGIST_TOKEN != '' }}
     steps:
       - name: Trigger Packagist crawl
         env:
           PACKAGIST_TOKEN: ${{ secrets.PACKAGIST_TOKEN }}
         run: |
+          if [ -z "${PACKAGIST_TOKEN}" ]; then
+            echo "PACKAGIST_TOKEN is not set. Packagist is updated via the GitHub webhook instead."
+            exit 0
+          fi
           curl -fsS -XPOST -H 'content-type:application/json' \
             "https://packagist.org/api/update-package?username=barbieswimcrew&apiToken=${PACKAGIST_TOKEN}" \
             -d '{"repository":{"url":"https://packagist.org/packages/barbieswimcrew/symfony-toolbar-github-actions"}}'
