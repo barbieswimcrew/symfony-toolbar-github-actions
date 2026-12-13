@@ -1,0 +1,24 @@
+name: Packagist
+
+on:
+  push:
+    branches: [main]
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+jobs:
+  update:
+    name: Notify Packagist
+    runs-on: ubuntu-latest
+    if: ${{ secrets.PACKAGIST_TOKEN != '' }}
+    steps:
+      - name: Trigger Packagist crawl
+        env:
+          PACKAGIST_TOKEN: ${{ secrets.PACKAGIST_TOKEN }}
+        run: |
+          curl -fsS -XPOST -H 'content-type:application/json' \
+            "https://packagist.org/api/update-package?username=barbieswimcrew&apiToken=${PACKAGIST_TOKEN}" \
+            -d '{"repository":{"url":"https://packagist.org/packages/barbieswimcrew/symfony-toolbar-github-actions"}}'

@@ -7,7 +7,7 @@ Works with any Symfony 6.4 / 7 / 8 app (including Shopware 6 based on Symfony). 
 ## Features
 
 - Toolbar item next to the Symfony version panel
-- Color status: green (success), yellow (running), red (failure/error), gray (idle/neutral)
+- Color status: green (success), yellow (running), red (failure/error), default/normal (idle/neutral)
 - Live polling while the page stays open (default every 10 seconds)
 - Profiler panel with latest / active workflow details
 - Short response cache to avoid hammering the GitHub API
@@ -24,21 +24,7 @@ Works with any Symfony 6.4 / 7 / 8 app (including Shopware 6 based on Symfony). 
 composer require --dev barbieswimcrew/symfony-toolbar-github-actions
 ```
 
-Until the package is on Packagist, require it via VCS:
-
-```json
-{
-  "repositories": [
-    {
-      "type": "vcs",
-      "url": "https://github.com/barbieswimcrew/symfony-toolbar-github-actions"
-    }
-  ],
-  "require-dev": {
-    "barbieswimcrew/symfony-toolbar-github-actions": "^1.0"
-  }
-}
-```
+The package is on [Packagist](https://packagist.org/packages/barbieswimcrew/symfony-toolbar-github-actions). New Git tags are picked up automatically via the GitHub Packagist hook (`push` → `https://packagist.org/api/github`).
 
 Register the bundle in `config/bundles.php`:
 
@@ -106,6 +92,12 @@ Live updates hit `GET /_wdt/github-actions/status` (excluded from the AJAX count
 composer install
 composer test
 ```
+
+## Releases
+
+Versions come from Git tags (`vX.Y.Z`), not from a `version` field in `composer.json`.
+
+Packagist is updated on every `git push` through the GitHub webhook described in [How to update packages](https://packagist.org/about#how-to-update-packages). A fallback workflow also pings Packagist when the repository secret `PACKAGIST_TOKEN` is set (API token from [your Packagist profile](https://packagist.org/profile/)).
 
 ## License
 
