@@ -19,6 +19,16 @@ Works with any Symfony 6.4 / 7 / 8 app (including Shopware 6 based on Symfony). 
 - Profiler panel with latest / active workflow details
 - Short response cache to avoid hammering the GitHub API
 
+## Screenshots
+
+Toolbar hover:
+
+![GitHub Actions toolbar hover](docs/images/toolbar-hover.png)
+
+Profiler panel:
+
+![GitHub Actions profiler panel](docs/images/profiler-panel.png)
+
 ## Requirements
 
 - PHP 8.2+
